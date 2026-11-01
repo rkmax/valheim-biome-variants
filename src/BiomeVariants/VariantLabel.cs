@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BiomeVariants;
 
 /// <summary>
-///     The variants of a sector in a smaller line right under the map's biome name: in the minimap for the
+///     The variants of a sector in smaller lines right under the map's biome name: in the minimap for the
 ///     sector you stand in, in the large map for the explored sector under the cursor, as the biome name does.
 ///     Each line is a copy of that biome name, next to it, so it shows and hides with its map.
 /// </summary>
@@ -40,20 +40,13 @@ internal static class VariantLabel
         _large?.Layout();
     }
 
-    internal static void Refresh()
-    {
-        _small?.Refresh();
-        _large?.Refresh();
-    }
-
-    /// <summary>"Variant: Rock · Ruin": the variant names without the biome the line sits under.</summary>
+    /// <summary>The variant names of the sector, one per line: "Rock Black Forest\nRuin Black Forest".</summary>
     private static string Text(BiomeSector sector)
     {
         if (sector == null || sector.AltBiomes.Count == 0) return "";
         var biomeName = Localization.instance.Localize(BiomeSector.GetBiomeName(sector.Biome));
-        var label = Variants.Label(sector.AltBiomes.Select(a =>
-            Variants.ShortName(Localization.instance.Localize(a.m_name), biomeName)));
-        return label.Length == 0 ? "" : Plugin.Prefix.Value + label;
+        return Variants.Label(sector.AltBiomes.Select(a =>
+            Variants.DisplayName(Localization.instance.Localize(a.m_name), biomeName)));
     }
 
     private sealed class Line
@@ -84,12 +77,7 @@ internal static class VariantLabel
         {
             if (sector == _sector) return;
             _sector = sector;
-            Refresh();
-        }
-
-        internal void Refresh()
-        {
-            _current = Text(_sector);
+            _current = Text(sector);
             Layout();
         }
 

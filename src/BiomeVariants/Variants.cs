@@ -9,18 +9,10 @@ internal static class Variants
 {
     private const char ListSeparator = '|';
 
-    /// <summary>The variant names of one sector as one line: "Rock · Ruin".</summary>
+    /// <summary>The variant names of one sector, one per line, so a long list never wraps mid-name.</summary>
     internal static string Label(IEnumerable<string> names) =>
-        string.Join(" · ", names.Where(n => !string.IsNullOrEmpty(n)).Distinct());
+        string.Join("\n", names.Where(n => !string.IsNullOrEmpty(n)).Distinct());
 
-    /// <summary>
-    ///     A variant name without the biome it ends with ("Wolf Mountain" under "Mountain" is "Wolf"), for a
-    ///     line that sits under that biome's name.
-    /// </summary>
-    internal static string ShortName(string name, string biomeName) =>
-        !string.IsNullOrEmpty(biomeName) && name.EndsWith(" " + biomeName)
-            ? name.Substring(0, name.Length - biomeName.Length - 1)
-            : name;
 
     /// <summary>
     ///     The name shown for a variant. The variants that fit several biomes have one-word names ("Bones",

@@ -15,7 +15,6 @@ public class Plugin : BaseUnityPlugin
     internal static ManualLogSource Log;
 
     internal static ConfigEntry<bool> ShowLabel;
-    internal static ConfigEntry<string> Prefix;
     internal static ConfigEntry<int> FontSizeOffset;
     internal static ConfigEntry<float> VerticalOffset;
     internal static ConfigEntry<bool> AnnounceFirstVisit;
@@ -26,8 +25,6 @@ public class Plugin : BaseUnityPlugin
         Log = Logger;
         ShowLabel = Config.Bind("Label", "ShowLabel", true,
             "Show the biome variant under the biome name, in the minimap and in the large map.");
-        Prefix = Config.Bind("Label", "Prefix", "Variant: ",
-            "Text before the variant names, so the line reads as a variant of the biome above it.");
         FontSizeOffset = Config.Bind("Label", "FontSizeOffset", 0,
             new ConfigDescription("Added to the variant line's font size (14/18 of the biome name's), in points.",
                 new AcceptableValueRange<int>(-8, 8)));
@@ -40,7 +37,6 @@ public class Plugin : BaseUnityPlugin
             "Announce every sector of a variant the first time you enter it, not only the first sector of each variant.");
 
         ShowLabel.SettingChanged += (_, _) => VariantLabel.Layout();
-        Prefix.SettingChanged += (_, _) => VariantLabel.Refresh();
         FontSizeOffset.SettingChanged += (_, _) => VariantLabel.Layout();
         VerticalOffset.SettingChanged += (_, _) => VariantLabel.Layout();
 

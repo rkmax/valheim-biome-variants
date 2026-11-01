@@ -6,16 +6,9 @@ public class VariantsTests
     [Fact]
     public void Label_joins_several_variants_of_one_sector()
     {
-        Assert.Equal("Rock · Ruin", Variants.Label(new[] { "Rock", "Ruin" }));
+        Assert.Equal("Rock Black Forest\nRuin Black Forest",
+            Variants.Label(new[] { "Rock Black Forest", "Ruin Black Forest" }));
         Assert.Equal("", Variants.Label(new string[0]));
-    }
-
-    [Fact]
-    public void The_line_under_the_biome_name_drops_that_biome()
-    {
-        Assert.Equal("Wolf", Variants.ShortName("Wolf Mountain", "Mountain"));
-        Assert.Equal("Rock", Variants.ShortName("Rock Black Forest", "Black Forest"));
-        Assert.Equal("Bones", Variants.ShortName("Bones", "Swamp"));
     }
 
     [Fact]
