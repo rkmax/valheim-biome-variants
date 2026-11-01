@@ -13,6 +13,13 @@ internal static class Variants
     internal static string Label(IEnumerable<string> names) =>
         string.Join(" + ", names.Where(n => !string.IsNullOrEmpty(n)).Distinct());
 
+    /// <summary>
+    ///     The name shown for a variant. The variants that fit several biomes have one-word names ("Bones",
+    ///     "Lantern"), so they get the sector's biome after them like the others carry it: "Bones Swamp".
+    /// </summary>
+    internal static string DisplayName(string name, string biomeName) =>
+        string.IsNullOrEmpty(biomeName) || name.Contains(" ") ? name : name + " " + biomeName;
+
     internal static HashSet<string> ParseSeen(string value) =>
         new(string.IsNullOrEmpty(value)
             ? Array.Empty<string>()

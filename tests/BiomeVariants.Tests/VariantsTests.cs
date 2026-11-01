@@ -12,6 +12,13 @@ public class VariantsTests
     }
 
     [Fact]
+    public void One_word_variants_carry_the_sector_biome()
+    {
+        Assert.Equal("Bones Swamp", Variants.DisplayName("Bones", "Swamp"));
+        Assert.Equal("Wolf Mountain", Variants.DisplayName("Wolf Mountain", "Mountain"));
+    }
+
+    [Fact]
     public void A_variant_is_announced_once_across_its_sectors()
     {
         var seen = Variants.ParseSeen(null);

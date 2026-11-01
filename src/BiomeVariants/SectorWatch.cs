@@ -18,7 +18,9 @@ internal static class SectorWatch
         if (__instance != Player.m_localPlayer || biome == null) return;
 
         var names = biome.AltBiomes.Select(a => a.m_name).ToList();
-        VariantLabel.Set(Variants.Label(names.Select(n => Localization.instance.Localize(n))));
+        var biomeName = Localization.instance.Localize(BiomeSector.GetBiomeName(biome.Biome));
+        string Display(string name) => Variants.DisplayName(Localization.instance.Localize(name), biomeName);
+        VariantLabel.Set(Variants.Label(names.Select(Display)));
 
         if (names.Count == 0 || !Plugin.AnnounceFirstVisit.Value || MessageHud.instance == null) return;
         var world = ZNet.World?.m_name;
@@ -32,6 +34,6 @@ internal static class SectorWatch
         var fresh = Variants.MarkSeen(seen, names, sectorId, Plugin.AnnouncePerSector.Value);
         if (seen.Count != before) __instance.m_customData[key] = Variants.SerializeSeen(seen);
         foreach (var name in fresh)
-            MessageHud.instance.ShowBiomeFoundMsg(name, playStinger: true);
+            MessageHud.instance.ShowBiomeFoundMsg(Display(name), playStinger: true);
     }
 }
