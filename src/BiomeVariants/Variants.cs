@@ -1,0 +1,42 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+
+namespace BiomeVariants;
+
+/// <summary>Label text and the seen set kept with the character. No game types, so it is unit tested.</summary>
+internal static class Variants
+{
+    private const char ListSeparator = '|';
+
+    /// <summary>The variant names of one sector as one line: "Rock Black Forest + Ruin Black Forest".</summary>
+    internal static string Label(IEnumerable<string> names) =>
+        string.Join(" + ", names.Where(n => !string.IsNullOrEmpty(n)).Distinct());
+
+    internal static HashSet<string> ParseSeen(string value) =>
+        new(string.IsNullOrEmpty(value)
+            ? Array.Empty<string>()
+            : value.Split(new[] { ListSeparator }, StringSplitOptions.RemoveEmptyEntries));
+
+    internal static string SerializeSeen(IEnumerable<string> seen) =>
+        string.Join(ListSeparator.ToString(), seen.OrderBy(s => s, StringComparer.Ordinal));
+
+    /// <summary>
+    ///     Records the variants of the sector <paramref name="sectorId" /> as seen and returns the ones to announce:
+    ///     names never seen before, or with <paramref name="perSector" /> names never seen in this sector.
+    ///     Both the name and the name in this sector are recorded, so switching the mode later does not repeat
+    ///     what was already shown.
+    /// </summary>
+    internal static List<string> MarkSeen(HashSet<string> seen, IEnumerable<string> names, string sectorId,
+        bool perSector)
+    {
+        var fresh = new List<string>();
+        foreach (var name in names.Where(n => !string.IsNullOrEmpty(n)).Distinct())
+        {
+            var newName = seen.Add(name);
+            var newInSector = seen.Add(name + "@" + sectorId);
+            if (perSector ? newInSector : newName) fresh.Add(name);
+        }
+        return fresh;
+    }
+}
