@@ -20,7 +20,6 @@ internal static class SectorWatch
         var names = biome.AltBiomes.Select(a => a.m_name).ToList();
         var biomeName = Localization.instance.Localize(BiomeSector.GetBiomeName(biome.Biome));
         string Display(string name) => Variants.DisplayName(Localization.instance.Localize(name), biomeName);
-        VariantLabel.Set(Variants.Label(names.Select(Display)));
 
         if (names.Count == 0 || !Plugin.AnnounceFirstVisit.Value || MessageHud.instance == null) return;
         var world = ZNet.World?.m_name;

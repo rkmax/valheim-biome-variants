@@ -24,12 +24,12 @@ public class Plugin : BaseUnityPlugin
     {
         Log = Logger;
         ShowLabel = Config.Bind("Label", "ShowLabel", true,
-            "Show the biome variant of the sector you stand in under the minimap.");
+            "Show the biome variant under the biome name, in the minimap and in the large map.");
         FontSizeOffset = Config.Bind("Label", "FontSizeOffset", 0,
-            new ConfigDescription("Added to the font size of the minimap biome name, in points.",
+            new ConfigDescription("Added to the variant line's font size (14/18 of the biome name's), in points.",
                 new AcceptableValueRange<int>(-8, 8)));
         VerticalOffset = Config.Bind("Label", "VerticalOffset", 0f,
-            new ConfigDescription("Moves the label up (positive) or down (negative), in UI pixels.",
+            new ConfigDescription("Moves the variant line up (positive) or down (negative), in UI pixels.",
                 new AcceptableValueRange<float>(-200f, 50f)));
         AnnounceFirstVisit = Config.Bind("Notice", "AnnounceFirstVisit", true,
             "Show the biome found banner the first time this character enters a biome variant in this world.");

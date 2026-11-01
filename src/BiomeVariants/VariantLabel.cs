@@ -1,3 +1,4 @@
+using System.Linq;
 using HarmonyLib;
 using TMPro;
 using UnityEngine;
@@ -5,109 +6,129 @@ using UnityEngine;
 namespace BiomeVariants;
 
 /// <summary>
-///     A copy of the minimap's biome name, under the minimap. It is a child of the small map root, so it hides
-///     with the minimap and in the large map like the biome name does.
+///     The variants of a sector in a smaller line right under the map's biome name: in the minimap for the
+///     sector you stand in, in the large map for the explored sector under the cursor, as the biome name does.
+///     Each line is a copy of that biome name, next to it, so it shows and hides with its map.
 /// </summary>
 internal static class VariantLabel
 {
-    // Gap between the bottom of the minimap frame and the top of the label, in UI pixels.
-    private const float Gap = 4f;
+    // The variant line's font size, relative to the biome name's.
+    private const float SizeRatio = 14f / 18f;
 
-    // RouteLines keeps its "… m left" text under the minimap too, empty while no route is near; the label
-    // moves below it while it shows. Found by name, so neither mod depends on the other.
-    private const string RouteProgressName = "RouteProgress";
+    private static readonly AccessTools.FieldRef<Minimap, BiomeSector> MinimapBiome =
+        AccessTools.FieldRefAccess<Minimap, BiomeSector>("m_biome");
 
-    private static TMP_Text _text;
-    private static Transform _smallRoot;
-    private static RectTransform _routeRoot;
-    private static TMP_Text _routeText;
-    private static float _nextRouteLookup;
-    private static float _routeBottom;
-    private static float _baseFontSize;
-    private static float _rightInset;
-    private static string _current = "";
+    private delegate Vector3 ScreenToWorld(Minimap map, Vector3 screenPos);
 
-    internal static void Create(Minimap map)
-    {
-        _current = "";
-        _routeRoot = null;
-        _routeText = null;
-        _routeBottom = 0f;
-        _smallRoot = map.m_smallRoot != null ? map.m_smallRoot.transform : null;
-        var source = map.m_biomeNameSmall;
-        if (source == null || map.m_smallRoot == null)
-        {
-            Plugin.Log.LogWarning("Minimap has no small biome name; the variant label is not shown.");
-            return;
-        }
+    private delegate bool Explored(Minimap map, Vector3 worldPos);
 
-        var go = Object.Instantiate(source.gameObject, map.m_smallRoot.transform);
-        go.name = "BiomeVariantLabel";
-        // The biome name pulses on biome change through its Animator; the copy stays still.
-        var animator = go.GetComponent<Animator>();
-        if (animator != null) Object.DestroyImmediate(animator);
+    private static readonly ScreenToWorld ScreenToWorldPoint =
+        AccessTools.MethodDelegate<ScreenToWorld>(AccessTools.Method(typeof(Minimap), "ScreenToWorldPoint"));
 
-        _text = go.GetComponent<TMP_Text>();
-        _text.richText = false;
-        _text.raycastTarget = false;
-        _text.alpha = 1f;
-        // Long names wrap downwards, inside the minimap's width.
-        _text.verticalAlignment = VerticalAlignmentOptions.Top;
-        _baseFontSize = source.fontSize;
-        _rightInset = source.rectTransform.anchoredPosition.x;
+    private static readonly Explored IsExplored =
+        AccessTools.MethodDelegate<Explored>(AccessTools.Method(typeof(Minimap), "IsExplored"));
 
-        var rt = _text.rectTransform;
-        rt.localScale = Vector3.one;
-        rt.anchorMin = new Vector2(1f, 0f);
-        rt.anchorMax = new Vector2(1f, 0f);
-        rt.pivot = new Vector2(1f, 1f);
-        Layout();
-    }
-
-    internal static void Set(string text)
-    {
-        _current = text ?? "";
-        Layout();
-    }
+    private static Line _small;
+    private static Line _large;
 
     internal static void Layout()
     {
-        if (_text == null) return;
-        _text.fontSize = _baseFontSize + Plugin.FontSizeOffset.Value;
-        var top = Mathf.Min(0f, _routeBottom) - Gap;
-        _text.rectTransform.anchoredPosition = new Vector2(_rightInset, Plugin.VerticalOffset.Value + top);
-        _text.text = _current;
-        _text.gameObject.SetActive(Plugin.ShowLabel.Value && _current.Length > 0);
+        _small?.Layout();
+        _large?.Layout();
     }
 
-    // Bottom of the RouteLines text relative to the minimap's bottom edge, 0 while it shows nothing.
-    private static void FollowRouteText()
+    /// <summary>"Rock · Ruin": the variant names without the biome the line sits under.</summary>
+    private static string Text(BiomeSector sector)
     {
-        if (_text == null || _smallRoot == null) return;
-        if (_routeText == null && Time.time >= _nextRouteLookup)
+        if (sector == null || sector.AltBiomes.Count == 0) return "";
+        var biomeName = Localization.instance.Localize(BiomeSector.GetBiomeName(sector.Biome));
+        return Variants.Label(sector.AltBiomes.Select(a =>
+            Variants.ShortName(Localization.instance.Localize(a.m_name), biomeName)));
+    }
+
+    private sealed class Line
+    {
+        private readonly TMP_Text _source;
+        private readonly TMP_Text _text;
+        private BiomeSector _sector;
+        private string _current = "";
+
+        internal Line(TMP_Text source, string name)
         {
-            _nextRouteLookup = Time.time + 2f;
-            _routeRoot = _smallRoot.Find(RouteProgressName) as RectTransform;
-            if (_routeRoot != null) _routeText = _routeRoot.GetComponentInChildren<TMP_Text>(true);
+            _source = source;
+            var go = Object.Instantiate(source.gameObject, source.transform.parent);
+            go.name = name;
+            // The biome name pulses on biome change through its Animator; the copy stays still.
+            var animator = go.GetComponent<Animator>();
+            if (animator != null) Object.DestroyImmediate(animator);
+            _text = go.GetComponent<TMP_Text>();
+            _text.richText = false;
+            _text.raycastTarget = false;
+            _text.alpha = 1f;
+            // Long lines wrap downwards, keeping the biome name's alignment.
+            _text.verticalAlignment = VerticalAlignmentOptions.Top;
+            Layout();
         }
 
-        var bottom = 0f;
-        if (_routeText != null && _routeText.isActiveAndEnabled && !string.IsNullOrEmpty(_routeText.text))
-            bottom = _routeRoot.anchoredPosition.y - _routeText.preferredHeight * _routeRoot.pivot.y;
-        if (Mathf.Approximately(bottom, _routeBottom)) return;
-        _routeBottom = bottom;
-        Layout();
+        internal void Show(BiomeSector sector)
+        {
+            if (sector == _sector) return;
+            _sector = sector;
+            _current = Text(sector);
+            Layout();
+        }
+
+        internal void Layout()
+        {
+            var fontSize = _source.fontSize * SizeRatio + Plugin.FontSizeOffset.Value;
+            _text.fontSize = fontSize;
+            // One line of the biome name below it, whatever text it holds now.
+            var below = _source.GetPreferredValues("Mg").y;
+            var rt = _text.rectTransform;
+            var src = _source.rectTransform;
+            rt.anchorMin = src.anchorMin;
+            rt.anchorMax = src.anchorMax;
+            rt.pivot = src.pivot;
+            rt.sizeDelta = src.sizeDelta;
+            rt.anchoredPosition = src.anchoredPosition + new Vector2(0f, Plugin.VerticalOffset.Value - below);
+            _text.text = _current;
+            _text.gameObject.SetActive(Plugin.ShowLabel.Value && _current.Length > 0);
+        }
     }
 
     [HarmonyPatch(typeof(Minimap), "Start")]
     private static class MinimapStart
     {
-        private static void Postfix(Minimap __instance) => Create(__instance);
+        private static void Postfix(Minimap __instance)
+        {
+            _small = __instance.m_biomeNameSmall != null ? new Line(__instance.m_biomeNameSmall, "BiomeVariantSmall") : null;
+            _large = __instance.m_biomeNameLarge != null ? new Line(__instance.m_biomeNameLarge, "BiomeVariantLarge") : null;
+            if (_small == null || _large == null)
+                Plugin.Log.LogWarning("Minimap has no biome name text; a variant line is not shown.");
+        }
     }
 
-    [HarmonyPatch(typeof(Minimap), "Update")]
-    private static class MinimapUpdate
+    // Mirrors Minimap.UpdateBiome: the large map names the explored sector under the cursor (or the screen
+    // centre), the minimap the player's sector.
+    [HarmonyPatch(typeof(Minimap), "UpdateBiome")]
+    private static class MinimapUpdateBiome
     {
-        private static void Postfix() => FollowRouteText();
+        private static void Postfix(Minimap __instance)
+        {
+            if (__instance.m_mode == Minimap.MapMode.Large)
+            {
+                if (_large == null) return;
+                var pointer = ZInput.IsMouseActive() || ZInput.IsTouchPressedDown()
+                    ? ZInput.pointerPosition
+                    : new Vector3(Screen.width / 2, Screen.height / 2);
+                var worldPos = ScreenToWorldPoint(__instance, pointer);
+                var shown = (!ZInput.IsTouchActive() || ZInput.IsTouchPressedDown()) && IsExplored(__instance, worldPos);
+                _large.Show(shown ? WorldGenerator.instance.GetBiomeSector(worldPos) : null);
+            }
+            else
+            {
+                _small?.Show(MinimapBiome(__instance));
+            }
+        }
     }
 }
