@@ -15,6 +15,9 @@ internal static class VariantLabel
     // The variant line's font size, relative to the biome name's.
     private const float SizeRatio = 14f / 18f;
 
+    // Extra space between the biome name and the variant line, in biome name lines.
+    private const float GapLines = 0.25f;
+
     private static readonly AccessTools.FieldRef<Minimap, BiomeSector> MinimapBiome =
         AccessTools.FieldRefAccess<Minimap, BiomeSector>("m_biome");
 
@@ -37,13 +40,20 @@ internal static class VariantLabel
         _large?.Layout();
     }
 
-    /// <summary>"Rock · Ruin": the variant names without the biome the line sits under.</summary>
+    internal static void Refresh()
+    {
+        _small?.Refresh();
+        _large?.Refresh();
+    }
+
+    /// <summary>"Variant: Rock · Ruin": the variant names without the biome the line sits under.</summary>
     private static string Text(BiomeSector sector)
     {
         if (sector == null || sector.AltBiomes.Count == 0) return "";
         var biomeName = Localization.instance.Localize(BiomeSector.GetBiomeName(sector.Biome));
-        return Variants.Label(sector.AltBiomes.Select(a =>
+        var label = Variants.Label(sector.AltBiomes.Select(a =>
             Variants.ShortName(Localization.instance.Localize(a.m_name), biomeName)));
+        return label.Length == 0 ? "" : Plugin.Prefix.Value + label;
     }
 
     private sealed class Line
@@ -74,7 +84,12 @@ internal static class VariantLabel
         {
             if (sector == _sector) return;
             _sector = sector;
-            _current = Text(sector);
+            Refresh();
+        }
+
+        internal void Refresh()
+        {
+            _current = Text(_sector);
             Layout();
         }
 
@@ -83,7 +98,7 @@ internal static class VariantLabel
             var fontSize = _source.fontSize * SizeRatio + Plugin.FontSizeOffset.Value;
             _text.fontSize = fontSize;
             // One line of the biome name below it, whatever text it holds now.
-            var below = _source.GetPreferredValues("Mg").y;
+            var below = _source.GetPreferredValues("Mg").y * (1f + GapLines);
             var rt = _text.rectTransform;
             var src = _source.rectTransform;
             rt.anchorMin = src.anchorMin;

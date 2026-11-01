@@ -6,7 +6,7 @@ Only your game needs it, nothing to install on the server. It works in single pl
 
 ## What it does
 
-- **Variant line under the biome name.** In the minimap, right under the biome name, a smaller line names the variants of the sector you stand in, without repeating the biome: `Wolf` under `Mountain`, `Rock · Ruin` under `Black Forest`. The large map does the same for the explored sector under the cursor, like its biome name. Sectors without a variant show nothing.
+- **Variant line under the biome name.** In the minimap, right under the biome name, a smaller line names the variants of the sector you stand in, without repeating the biome: `Variant: Wolf` under `Mountain`, `Variant: Rock · Ruin` under `Black Forest`. The large map does the same for the explored sector under the cursor, like its biome name. Sectors without a variant show nothing.
 - **First visit banner.** The first time your character enters a variant in a world, the game's biome found banner shows the variant's full name, with its sound; the one-word variants get the sector's biome after them (`Bones Swamp`). Entering another sector of the same variant does not show it again, unless `AnnouncePerSector` is on.
 
 What your character has seen is saved with the character, per world, in the character's custom data (key `rkmax.BiomeVariants.seen.<world name>`), so it survives logging out.
@@ -16,6 +16,7 @@ What your character has seen is saved with the character, per world, in the char
 File: `BepInEx/config/rkmax.BiomeVariants.cfg`. Default value in parentheses.
 
 - `ShowLabel` (true): show the variant line in the minimap and the large map.
+- `Prefix` (`Variant: `): text before the variant names.
 - `FontSizeOffset` (0): points added to the variant line's font size (14/18 of the biome name's).
 - `VerticalOffset` (0): moves the variant line up (positive) or down (negative), in UI pixels.
 - `AnnounceFirstVisit` (true): show the banner on the first visit to a variant.
