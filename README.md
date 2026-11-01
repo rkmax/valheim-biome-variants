@@ -6,7 +6,7 @@ Only your game needs it, nothing to install on the server. It works in single pl
 
 ## What it does
 
-- **Label under the minimap.** While you stand in a sector with a variant, its name shows just under the minimap, in the font of the minimap's biome name. A sector with several variants shows them joined: `Rock Black Forest + Ruin Black Forest`. The label is hidden in sectors without a variant, when the minimap is hidden, and while the large map is open. It changes when you enter another sector, which the game checks once per second.
+- **Label under the minimap.** While you stand in a sector with a variant, its name shows just under the minimap, in the font of the minimap's biome name. A sector with several variants shows them joined: `Rock Black Forest + Ruin Black Forest`. The label is hidden in sectors without a variant, when the minimap is hidden, and while the large map is open. It changes when you enter another sector, which the game checks once per second. The variants that fit several biomes have one-word names in the game (Bones, Lantern, Menhir, Mushroom), so the label and banner add the sector's biome: `Bones Swamp`. With RouteLines installed, the label moves below its "m left" text while a route shows it.
 - **First visit banner.** The first time your character enters a variant in a world, the game's biome found banner shows the variant name, with its sound. Entering another sector of the same variant does not show it again, unless `AnnouncePerSector` is on.
 
 What your character has seen is saved with the character, per world, in the character's custom data (key `rkmax.BiomeVariants.seen.<world name>`), so it survives logging out.
