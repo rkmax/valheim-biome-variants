@@ -23,7 +23,12 @@ File: `BepInEx/config/rkmax.BiomeVariants.cfg`. Default value in parentheses.
 
 ## Install
 
-Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/). Put `BiomeVariants.dll` in `BepInEx/plugins`.
+Needs [BepInExPack Valheim](https://thunderstore.io/c/valheim/p/denikson/BepInExPack_Valheim/).
+
+Download `BiomeVariants-<version>.zip` from [Releases](../../releases), then:
+
+- **r2modman / Thunderstore Mod Manager:** Settings > Import local mod, pick the zip.
+- **Manual:** copy `plugins/BiomeVariants.dll` from the zip into `BepInEx/plugins` of your Valheim folder.
 
 ## Build
 
