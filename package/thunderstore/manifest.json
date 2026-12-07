@@ -1,0 +1,9 @@
+{
+  "name": "BiomeVariants",
+  "version_number": "0.1.0",
+  "website_url": "https://github.com/rkmax/valheim-biome-variants",
+  "description": "Tells you when you are in a biome variant like Wolf Mountain or Ruin Black Forest, on the minimap and with a banner the first time you enter one.",
+  "dependencies": [
+    "denikson-BepInExPack_Valheim-5.4.2351"
+  ]
+}
