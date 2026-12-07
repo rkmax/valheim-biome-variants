@@ -33,6 +33,10 @@ It copies `BiomeVariants.dll` to `BepInEx/plugins` of the default Steam install,
 
 Unit tests for the label text and the seen list: `dotnet test tests/BiomeVariants.Tests`.
 
+## Credits
+
+Original mod. Written from scratch against Valheim's own code; not based on or inspired by another mod.
+
 ## License
 
 [MIT](LICENSE)
